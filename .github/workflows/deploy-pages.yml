@@ -29,10 +29,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Unpack static site and sync latest itinerary
+      - name: Unpack static site and overlay latest patch
         run: |
           mkdir -p _site
           unzip -q -o greece-trip-helper-web.zip -d _site
+          if [ -f site-patch.zip ]; then
+            unzip -q -o site-patch.zip -d _site
+          fi
           if [ -f data/itinerary.json ]; then
             cp data/itinerary.json _site/data/itinerary.json
             python3 -c "import json; d=json.load(open('_site/data/itinerary.json',encoding='utf-8')); open('_site/data/itinerary.js','w',encoding='utf-8').write('window.GREECE_ITINERARY='+json.dumps(d,ensure_ascii=False)+';\n')"
